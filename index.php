@@ -46,6 +46,7 @@ ob_start();
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="Tuz5JoenqojM5sXRfMcGnk07EORpdTvc5wqwM1PdEIw" />
 <!-- favicon -->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/lotus-transparent.png" type="image/png">
