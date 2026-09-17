@@ -318,7 +318,13 @@ if ($resource === 'blog') {
     // writing a second "Hair transplant cost" post just works.
     if ($method === 'POST' && count($adminSegments) === 1) {
         $body = apex_read_json_body();
-        $wanted = apex_blog_slugify((string) ($body['slug'] ?? $body['title'] ?? ''));
+        // title may arrive as a per-language map; casting that to string
+        // yields "Array" and a slug to match, so pick a language first.
+        $wantedRaw = $body['slug'] ?? $body['title'] ?? '';
+        if (is_array($wantedRaw)) {
+            $wantedRaw = (string) ($wantedRaw['de'] ?? $wantedRaw['en'] ?? reset($wantedRaw) ?: '');
+        }
+        $wanted = apex_blog_slugify((string) $wantedRaw);
         if ($wanted === '') {
             $wanted = 'post-' . gmdate('Ymd-His');
         }
@@ -423,7 +429,11 @@ if ($resource === 'press') {
     // mentions in the same paper.
     if ($method === 'POST' && count($adminSegments) === 1) {
         $body = apex_read_json_body();
-        $wanted = apex_press_slugify((string) ($body['outlet'] ?? $body['id'] ?? ''));
+        $wantedRaw = $body['outlet'] ?? $body['id'] ?? '';
+        if (is_array($wantedRaw)) {
+            $wantedRaw = (string) ($wantedRaw['de'] ?? $wantedRaw['en'] ?? reset($wantedRaw) ?: '');
+        }
+        $wanted = apex_press_slugify((string) $wantedRaw);
         if ($wanted === '') {
             $wanted = 'presse-' . gmdate('Ymd-His');
         }

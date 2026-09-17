@@ -6,6 +6,12 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/site-config.php';
 require_once __DIR__ . '/i18n.php';
+// apex_press_slugify() delegates to the blog's transliteration, so the two
+// produce identical ids for the same title. Requiring it here rather than
+// relying on the caller means press.php works standalone; without this,
+// creating an entry from a context that had not already loaded blog.php was
+// a fatal error.
+require_once __DIR__ . '/blog.php';
 
 // Press coverage: articles about Apex Beauty published somewhere else.
 //
@@ -92,6 +98,28 @@ function apex_press_host(string $url): string
     return preg_replace('/^www\./', '', $host) ?? $host;
 }
 
+/**
+ * Media paths may only ever name a file the upload endpoint put in
+ * assets/press. Previously the value was stored as sent, so a hand-edited
+ * request could point the image at a traversal path or, worse, at a remote
+ * URL that would then load on every view of the press page.
+ */
+function apex_press_clean_media(string $path): string
+{
+    $path = trim($path);
+    if ($path === '') {
+        return '';
+    }
+    $path = ltrim($path, '/');
+    if (!preg_match('#^assets/press/[A-Za-z0-9._-]+$#', $path)) {
+        return '';
+    }
+    if (str_contains($path, '..')) {
+        return '';
+    }
+    return is_file(APEX_ROOT . '/' . $path) ? $path : '';
+}
+
 function apex_press_normalise(array $item, string $id): array
 {
     $out = [
@@ -107,11 +135,11 @@ function apex_press_normalise(array $item, string $id): array
         // the language of the page showing it.
         'articleLang' => is_string($item['articleLang'] ?? null) && $item['articleLang'] !== ''
             ? strtolower(substr($item['articleLang'], 0, 5)) : 'de',
-        'logo' => is_string($item['logo'] ?? null) ? trim($item['logo']) : '',
+        'logo' => apex_press_clean_media(is_string($item['logo'] ?? null) ? $item['logo'] : ''),
         // The picture shown on the card. Stored as a site-relative path under
         // assets/press, never as a remote URL: hotlinking a newspaper's image
         // breaks when they reorganise their CDN and is not ours to serve.
-        'thumb' => is_string($item['thumb'] ?? null) ? trim($item['thumb']) : '',
+        'thumb' => apex_press_clean_media(is_string($item['thumb'] ?? null) ? $item['thumb'] : ''),
         // Pins an entry to the top of the list regardless of date.
         'featured' => !empty($item['featured']),
     ];
@@ -248,13 +276,37 @@ function apex_press_store_media(string $id, string $tmpPath, string $originalNam
     return 'assets/press/' . $filename;
 }
 
+/**
+ * Removes the pictures belonging to one entry.
+ *
+ * The glob has to be guarded. Ids collide by prefix on purpose: a second
+ * mention in the same paper becomes "kurier-2", and "kurier-*" matches its
+ * files too. Deleting the first entry therefore deleted the second one's
+ * thumbnail and left it with a broken image. Anything still referenced by a
+ * surviving entry is skipped.
+ */
 function apex_press_delete_media(string $id): int
 {
     if (!apex_press_valid_id($id)) {
         return 0;
     }
+    $inUse = [];
+    foreach (apex_press_all(false) as $other) {
+        if ($other['id'] === $id) {
+            continue;
+        }
+        foreach (['thumb', 'logo'] as $field) {
+            if ($other[$field] !== '') {
+                $inUse[basename($other[$field])] = true;
+            }
+        }
+    }
+
     $removed = 0;
     foreach (glob(apex_press_media_dir() . '/' . $id . '-*') ?: [] as $file) {
+        if (isset($inUse[basename($file)])) {
+            continue;
+        }
         if (is_file($file) && unlink($file)) {
             $removed++;
         }

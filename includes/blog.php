@@ -237,13 +237,47 @@ function apex_blog_store_media(string $slug, string $tmpPath, string $originalNa
 
 // Images uploaded for a post are named after its slug, so deleting the post
 // can clean them up instead of leaving orphans in assets/blog forever.
+/**
+ * Removes the images belonging to one post.
+ *
+ * The glob needs a guard, because slugs collide by prefix. A second post
+ * titled the same way becomes "kosten-2", and "kosten-*" matches its files as
+ * well, so deleting the first post silently stripped the cover off the
+ * second. Any file still referenced by a surviving post is left alone.
+ */
 function apex_blog_delete_media(string $slug): int
 {
     if (!apex_blog_valid_slug($slug)) {
         return 0;
     }
+
+    $inUse = [];
+    foreach (apex_blog_all(false) as $other) {
+        if ($other['slug'] === $slug) {
+            continue;
+        }
+        if (($other['coverImage'] ?? '') !== '') {
+            $inUse[basename($other['coverImage'])] = true;
+        }
+        // Images dropped into the body are referenced only from the HTML.
+        foreach (APEX_CONTENT_LANGS as $lang) {
+            $body = $other['body'][$lang] ?? '';
+            if (!is_string($body) || $body === '') {
+                continue;
+            }
+            if (preg_match_all('#assets/blog/([A-Za-z0-9._-]+)#', $body, $m)) {
+                foreach ($m[1] as $name) {
+                    $inUse[$name] = true;
+                }
+            }
+        }
+    }
+
     $removed = 0;
     foreach (glob(APEX_BLOG_MEDIA_DIR . '/' . $slug . '-*') ?: [] as $file) {
+        if (isset($inUse[basename($file)])) {
+            continue;
+        }
         if (is_file($file) && unlink($file)) {
             $removed++;
         }
