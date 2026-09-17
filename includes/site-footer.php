@@ -126,7 +126,8 @@ require_once __DIR__ . '/site-config.php';
     </div>
   </div>
   <div class="footer-legal">
-    <a class="footer-privacy-link" href="<?= htmlspecialchars(apex_lang_base(), ENT_QUOTES) ?>/privacy" data-de="Datenschutzerklärung" data-en="Privacy Policy" data-fr="Politique de confidentialité" data-nl="Privacybeleid" data-it="Informativa sulla privacy" data-tr="Gizlilik Politikası">Datenschutzerklärung</a>
+    <a href="<?= htmlspecialchars(apex_lang_base(), ENT_QUOTES) ?>/press" data-de="Presse" data-en="Press" data-fr="Presse" data-nl="Pers" data-it="Stampa" data-tr="Basın">Presse</a>
+      <a class="footer-privacy-link" href="<?= htmlspecialchars(apex_lang_base(), ENT_QUOTES) ?>/privacy" data-de="Datenschutzerklärung" data-en="Privacy Policy" data-fr="Politique de confidentialité" data-nl="Privacybeleid" data-it="Informativa sulla privacy" data-tr="Gizlilik Politikası">Datenschutzerklärung</a>
   </div>
 </footer>
 <script nonce="<?= htmlspecialchars(apex_csp_nonce(), ENT_QUOTES) ?>">document.getElementById('footerYear').textContent = new Date().getFullYear();</script>

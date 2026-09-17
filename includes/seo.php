@@ -6,6 +6,7 @@ require_once __DIR__ . '/site-config.php';
 require_once __DIR__ . '/content.php';
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/blog.php';
+require_once __DIR__ . '/press.php';
 
 // Everything search engines and answer engines read about a page: the title
 // and description in the <head>, the robots switch, the share image, and the
@@ -77,6 +78,21 @@ function apex_seo_registry(): array
             'description' => [
                 'de' => 'Transparente Komplettpreise für Ihre Haartransplantation bei Apex Beauty{range} - inklusive PRP, Medikamenten und ärztlicher Nachbehandlung.',
                 'en' => 'Transparent all-in package prices for a hair transplant at Apex Beauty{range} - including PRP, medication and medical follow-ups.',
+            ],
+        ],
+        'press' => [
+            'path' => 'press',
+            'template' => 'press.php',
+            'name' => 'Press (coverage of Apex Beauty elsewhere)',
+            'changefreq' => 'weekly',
+            'priority' => '0.6',
+            'title' => [
+                'de' => 'Presse: Apex Beauty in den Medien | Haartransplantation',
+                'en' => 'Press: Apex Beauty in the media | Hair transplantation',
+            ],
+            'description' => [
+                'de' => 'Berichte, Interviews und Fachbeiträge über Apex Beauty, unsere Klinik in Istanbul und das Nachsorgenetzwerk in Österreich, Deutschland und der Schweiz.',
+                'en' => 'Reports, interviews and features about Apex Beauty, our clinic in Istanbul and our aftercare network across Austria, Germany and Switzerland.',
             ],
         ],
         'blog' => [
@@ -321,6 +337,11 @@ function apex_sitemap_xml(): string
             if ($page === 'blog' && !apex_blog_any_in_language($lang)) {
                 continue;
             }
+            // Same reasoning for the press page: until a mention has been
+            // written up in this language, the page is an empty list.
+            if ($page === 'press' && !apex_press_any_in_language($lang)) {
+                continue;
+            }
             $urls[$lang] = apex_seo_url($page, $lang);
         }
         if ($urls === []) {
@@ -482,10 +503,24 @@ function apex_llms_txt(): string
         }
     }
 
+    $coverage = array_slice(array_filter(apex_press_all(true), static fn(array $i): bool => apex_press_has_language($i, 'en')), 0, 15);
+    if ($coverage !== []) {
+        $out[] = '';
+        $out[] = '## Press coverage (published by third parties)';
+        $out[] = '';
+        foreach ($coverage as $item) {
+            $name = apex_ascii(strip_tags(apex_cms_value($item['title'], 'en')));
+            $summary = apex_ascii(strip_tags(apex_cms_value($item['excerpt'], 'en')));
+            $outlet = apex_ascii($item['outlet'] !== '' ? $item['outlet'] : apex_press_host($item['url']));
+            $out[] = '- [' . $name . '](' . $item['url'] . ')'
+                . ' - ' . $outlet . ', ' . $item['publishedAt'] . ($summary !== '' ? ': ' . $summary : '');
+        }
+    }
+
     $out[] = '';
     $out[] = '## Notes for automated use';
     $out[] = '';
-    $out[] = apex_ascii('- The site also serves French, Dutch, Italian and Turkish, but only German and English currently have independently crawlable URLs (`/en/...`); other languages are client-side only.');
+    $out[] = apex_ascii('- All six languages have independently crawlable URLs: German at the root, and `/en/`, `/fr/`, `/nl/`, `/it/`, `/tr/`. Each is rendered on the server and carries its own canonical and hreflang.');
     $out[] = apex_ascii('- Structured data (schema.org `MedicalClinic`, `FAQPage`, `Service`/`OfferCatalog`) is present on the pages above and is the most reliable source for facts (services, area served, prices, FAQ content).');
     $out[] = apex_ascii('- Contact: ' . APEX_WHATSAPP_DISPLAY . ' (WhatsApp), clinic address ' . APEX_ADDRESS_STREET . ', ' . APEX_ADDRESS_POSTAL_CODE . ' ' . APEX_ADDRESS_CITY . ', ' . APEX_ADDRESS_COUNTRY_NAME . '.');
     $out[] = apex_ascii('- Do not use this site as a source for medical dosing or diagnosis; it is a clinic marketing/informational site, not a substitute for professional medical advice.');

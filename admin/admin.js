@@ -31,6 +31,7 @@
       'tab-leads': 'Leads',
       'tab-content': 'Website content',
       'tab-blog': 'Blog',
+      'tab-press': 'Press',
       'tab-settings': 'Site settings',
       'settings-title': 'Site settings',
       'settings-sub': 'Verification codes and tracking IDs. These apply to every page.',
@@ -49,6 +50,29 @@
       'set-metaPixelId-help': 'The numeric ID from Meta Events Manager. Clearing this removes the pixel from every page.',
       'set-defaultShareImage': 'Default social share image path',
       'set-defaultShareImage-help': 'Used when a page has no share image of its own. 1200 x 630 pixels works best.',
+      'press-thumb': 'Article image',
+      'press-thumb-hint': 'Shown on the press page and on the homepage. Landscape works best, around 800 x 500.',
+      'press-thumbalt': 'Image description (for screen readers and Google Images)',
+      'press-featured': 'Pin to top',
+      'press-featured-hint': 'Show this entry first, regardless of date',
+      'press-new': 'New press entry',
+      'press-hint': 'Links to articles published elsewhere.',
+      'press-none': 'No press entries yet.',
+      'press-status': 'Status',
+      'press-outlet': 'Publication',
+      'press-url': 'Link to the article',
+      'press-date': 'Publication date',
+      'press-articlelang': 'Language of the article',
+      'press-logo': 'Publication logo',
+      'press-title': 'Headline (as shown on our page)',
+      'press-excerpt': 'Short description',
+      'press-quote': 'Pull quote (optional)',
+      'press-save': 'Save entry',
+      'press-delete': 'Delete entry',
+      'press-delete-confirm': 'Delete this press entry?',
+      'press-new-prompt': 'Which publication? (e.g. Kurier)',
+      'press-save-failed': 'Could not save the entry.',
+      'press-upload-failed': 'Could not upload the logo.',
       'blog-new': 'New article',
       'blog-hint': 'Drafts stay invisible on the site. Publishing adds the article to the blog, the sitemap and llms.txt.',
       'blog-none': 'No articles yet. Create the first one.',
@@ -157,6 +181,7 @@
       'tab-leads': 'Leads',
       'tab-content': 'Website-Inhalte',
       'tab-blog': 'Blog',
+      'tab-press': 'Presse',
       'tab-settings': 'Website-Einstellungen',
       'settings-title': 'Website-Einstellungen',
       'settings-sub': 'Bestätigungscodes und Tracking-IDs. Sie gelten für jede Seite.',
@@ -175,6 +200,29 @@
       'set-metaPixelId-help': 'Die numerische ID aus dem Meta Events Manager. Leeren entfernt das Pixel von jeder Seite.',
       'set-defaultShareImage': 'Standard-Bild für soziale Netzwerke (Pfad)',
       'set-defaultShareImage-help': 'Wird verwendet, wenn eine Seite kein eigenes Bild hat. 1200 x 630 Pixel funktioniert am besten.',
+      'press-thumb': 'Artikelbild',
+      'press-thumb-hint': 'Erscheint auf der Presseseite und auf der Startseite. Querformat passt am besten, etwa 800 x 500.',
+      'press-thumbalt': 'Bildbeschreibung (für Screenreader und die Google-Bildersuche)',
+      'press-featured': 'Oben anheften',
+      'press-featured-hint': 'Diesen Eintrag unabhängig vom Datum zuerst zeigen',
+      'press-new': 'Neuer Presseeintrag',
+      'press-hint': 'Links zu Artikeln, die anderswo erschienen sind.',
+      'press-none': 'Noch keine Presseeinträge.',
+      'press-status': 'Status',
+      'press-outlet': 'Medium',
+      'press-url': 'Link zum Artikel',
+      'press-date': 'Erscheinungsdatum',
+      'press-articlelang': 'Sprache des Artikels',
+      'press-logo': 'Logo des Mediums',
+      'press-title': 'Überschrift (wie auf unserer Seite gezeigt)',
+      'press-excerpt': 'Kurzbeschreibung',
+      'press-quote': 'Zitat (optional)',
+      'press-save': 'Eintrag speichern',
+      'press-delete': 'Eintrag löschen',
+      'press-delete-confirm': 'Diesen Presseeintrag löschen?',
+      'press-new-prompt': 'Welches Medium? (z. B. Kurier)',
+      'press-save-failed': 'Eintrag konnte nicht gespeichert werden.',
+      'press-upload-failed': 'Logo konnte nicht hochgeladen werden.',
       'blog-new': 'Neuer Artikel',
       'blog-hint': 'Entwürfe sind auf der Website unsichtbar. Beim Veröffentlichen erscheint der Artikel im Blog, in der Sitemap und in llms.txt.',
       'blog-none': 'Noch keine Artikel. Legen Sie den ersten an.',
@@ -971,6 +1019,7 @@
   // ---- Tabs ----
   let contentLoaded = false;
   let blogLoaded = false;
+  let pressLoaded = false;
   let settingsLoaded = false;
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -980,6 +1029,7 @@
       $('leadsPanel').style.display = tab === 'leads' ? 'block' : 'none';
       $('contentPanel').style.display = tab === 'content' ? 'block' : 'none';
       $('blogPanel').style.display = tab === 'blog' ? 'block' : 'none';
+      $('pressPanel').style.display = tab === 'press' ? 'block' : 'none';
       $('settingsPanel').style.display = tab === 'settings' ? 'block' : 'none';
       if (tab === 'settings' && !settingsLoaded) {
         settingsLoaded = true;
@@ -992,6 +1042,10 @@
       if (tab === 'blog' && !blogLoaded) {
         blogLoaded = true;
         loadBlog();
+      }
+      if (tab === 'press' && !pressLoaded) {
+        pressLoaded = true;
+        loadPress();
       }
     });
   });
@@ -1766,6 +1820,256 @@
     blogLang = btn.dataset.blogLang;
     renderBlogLangTabs();
     renderBlogEditor();
+  });
+
+  // ---- Press ---------------------------------------------------------------
+  // Entries point at articles hosted by someone else, so there is no body to
+  // write here. What we store is who published it, when, where it lives, and a
+  // short description in each site language so the card reads naturally on
+  // every version of the page.
+  let pressItems = [];
+  let pressCurrent = null;
+  let pressLang = 'de';
+
+  async function loadPress() {
+    const data = await apiJson('/press');
+    pressItems = data.items || [];
+    renderPressList();
+    renderPressLangTabs();
+    if (pressItems.length) {
+      pressCurrent = pressItems[0];
+      renderPressEditor();
+    } else {
+      pressCurrent = null;
+      $('pressEditor').innerHTML = '';
+      $('pressLangTabs').innerHTML = '';
+    }
+  }
+
+  function renderPressList() {
+    const list = $('pressList');
+    if (!pressItems.length) {
+      list.innerHTML = `<div class="blog-empty">${escapeHtml(t('press-none'))}</div>`;
+      return;
+    }
+    list.innerHTML = pressItems.map((p) => {
+      const label = (p.title && (p.title[pressLang] || p.title.de || p.title.en)) || p.outlet || p.id;
+      const badge = p.status === 'published' ? 'published' : 'draft';
+      const active = pressCurrent && pressCurrent.id === p.id ? ' active' : '';
+      return `<button type="button" class="blog-item${active}" data-press-id="${escapeAttr(p.id)}">
+        ${escapeHtml(String(label).replace(/<[^>]*>/g, ''))}
+        <span class="blog-badge ${badge}">${escapeHtml(t('blog-' + badge))}</span>
+        <span class="blog-item-meta">${escapeHtml(p.outlet || '')} · ${escapeHtml(p.publishedAt)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderPressLangTabs() {
+    $('pressLangTabs').innerHTML = CONTENT_LANGS.map((l) => `
+      <button type="button" class="lang-tab-btn${l.code === pressLang ? ' active' : ''}" data-press-lang="${l.code}">${l.label}</button>
+    `).join('');
+  }
+
+  function renderPressEditor() {
+    if (!pressCurrent) { $('pressEditor').innerHTML = ''; return; }
+    const p = pressCurrent;
+    const g = (f) => (p[f] && p[f][pressLang]) || '';
+    const langOpts = CONTENT_LANGS.map((l) =>
+      `<option value="${l.code}"${p.articleLang === l.code ? ' selected' : ''}>${escapeHtml(l.label)}</option>`).join('');
+
+    $('pressEditor').innerHTML = `
+      <div class="field-row">
+        <label>${escapeHtml(t('press-status'))}</label>
+        <select id="prStatus">
+          <option value="draft"${p.status === 'draft' ? ' selected' : ''}>${escapeHtml(t('blog-draft'))}</option>
+          <option value="published"${p.status === 'published' ? ' selected' : ''}>${escapeHtml(t('blog-published'))}</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-outlet'))}</label>
+        <input type="text" id="prOutlet" value="${escapeAttr(p.outlet || '')}" placeholder="Kurier, Die Presse, Hürriyet …">
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-url'))}</label>
+        <input type="url" id="prUrl" value="${escapeAttr(p.url || '')}" placeholder="https://…">
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-date'))}</label>
+        <input type="date" id="prDate" value="${escapeAttr(p.publishedAt || '')}">
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-articlelang'))}</label>
+        <select id="prArticleLang">${langOpts}</select>
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-thumb'))}</label>
+        <div>
+          ${p.thumb ? `<img src="/${escapeAttr(p.thumb)}" alt="" class="u-30">` : ''}
+          <input type="file" id="prThumbInput" accept="image/*">
+          <div class="sub">${escapeHtml(t('press-thumb-hint'))}</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-logo'))}</label>
+        <div>
+          ${p.logo ? `<img src="/${escapeAttr(p.logo)}" alt="" class="u-29">` : ''}
+          <input type="file" id="prLogoInput" accept="image/*">
+        </div>
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-featured'))}</label>
+        <div><label class="u-31"><input type="checkbox" id="prFeatured"${p.featured ? ' checked' : ''}> ${escapeHtml(t('press-featured-hint'))}</label></div>
+      </div>
+      <div class="sub u-27">${escapeHtml(t('editing-lang'))}: <strong>${escapeHtml(CONTENT_LANGS.find((l) => l.code === pressLang).label)}</strong></div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-title'))}</label>
+        <input type="text" id="prTitle" value="${escapeAttr(g('title'))}">
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-excerpt'))}</label>
+        <textarea id="prExcerpt" rows="3">${escapeHtml(g('excerpt'))}</textarea>
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-quote'))}</label>
+        <textarea id="prQuote" rows="2">${escapeHtml(g('quote'))}</textarea>
+      </div>
+      <div class="field-row">
+        <label>${escapeHtml(t('press-thumbalt'))}</label>
+        <input type="text" id="prThumbAlt" value="${escapeAttr(g('thumbAlt'))}">
+      </div>
+      <div class="field-row u-28">
+        <label></label>
+        <div>
+          <button class="btn-primary" id="prSave">${escapeHtml(t('press-save'))}</button>
+          <span class="content-save-msg" id="prSaved">${escapeHtml(t('saved'))}</span>
+          <button class="del-btn" id="prDelete">${escapeHtml(t('press-delete'))}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function collectPress() {
+    const p = pressCurrent;
+    const put = (field, value) => {
+      p[field] = p[field] || {};
+      p[field][pressLang] = value;
+    };
+    p.status = $('prStatus').value;
+    p.outlet = $('prOutlet').value.trim();
+    p.url = $('prUrl').value.trim();
+    p.publishedAt = $('prDate').value;
+    p.articleLang = $('prArticleLang').value;
+    p.featured = $('prFeatured').checked;
+    put('title', $('prTitle').value);
+    put('excerpt', $('prExcerpt').value);
+    put('quote', $('prQuote').value);
+    put('thumbAlt', $('prThumbAlt').value);
+    return p;
+  }
+
+  $('pressList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-press-id]');
+    if (!btn) return;
+    const found = pressItems.find((p) => p.id === btn.dataset.pressId);
+    if (!found) return;
+    pressCurrent = found;
+    renderPressList();
+    renderPressEditor();
+  });
+
+  $('pressLangTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-press-lang]');
+    if (!btn) return;
+    // Keep what is on screen before switching, or typing in German and then
+    // clicking EN would quietly throw the German away.
+    if (pressCurrent && $('prTitle')) collectPress();
+    pressLang = btn.dataset.pressLang;
+    renderPressLangTabs();
+    renderPressList();
+    renderPressEditor();
+  });
+
+  $('pressEditor').addEventListener('click', async (e) => {
+    if (e.target.id === 'prSave') {
+      const item = collectPress();
+      const res = await api('/press/' + encodeURIComponent(item.id), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        pressCurrent = data.item;
+        pressItems = pressItems.map((p) => (p.id === data.item.id ? data.item : p));
+        renderPressList();
+        const okMsg = $('prSaved');
+        okMsg.textContent = t('saved');
+        okMsg.style.color = '';
+        okMsg.classList.add('show');
+        setTimeout(() => okMsg.classList.remove('show'), 2000);
+      } else {
+        let detail = '';
+        try { detail = (await res.json()).error || ''; } catch (err) { /* no body */ }
+        const failMsg = $('prSaved');
+        failMsg.textContent = detail || t('press-save-failed');
+        failMsg.style.color = '#b91c1c';
+        failMsg.classList.add('show');
+        setTimeout(() => failMsg.classList.remove('show'), 5000);
+      }
+    }
+    if (e.target.id === 'prDelete') {
+      if (!confirm(t('press-delete-confirm'))) return;
+      const res = await api('/press/' + encodeURIComponent(pressCurrent.id), { method: 'DELETE' });
+      if (res.ok) {
+        pressItems = pressItems.filter((p) => p.id !== pressCurrent.id);
+        pressCurrent = pressItems[0] || null;
+        renderPressList();
+        renderPressEditor();
+      }
+    }
+  });
+
+  $('pressEditor').addEventListener('change', async (e) => {
+    const role = e.target.id === 'prThumbInput' ? 'thumb' : (e.target.id === 'prLogoInput' ? 'logo' : null);
+    if (!role || !e.target.files.length) return;
+    // Hold what is typed before the editor re-renders around the new picture,
+    // or the headline being written right now would be lost to the upload.
+    if ($('prTitle')) collectPress();
+    const fd = new FormData();
+    fd.append('file', e.target.files[0]);
+    const res = await api('/press/' + encodeURIComponent(pressCurrent.id) + '/' + role, { method: 'POST', body: fd });
+    if (res.ok) {
+      const data = await res.json();
+      pressCurrent[role] = data.path;
+      renderPressEditor();
+    } else {
+      let detail = '';
+      try { detail = (await res.json()).error || ''; } catch (err) { /* no body */ }
+      const upMsg = $('prSaved');
+      if (upMsg) {
+        upMsg.textContent = detail || t('press-upload-failed');
+        upMsg.style.color = '#b91c1c';
+        upMsg.classList.add('show');
+        setTimeout(() => upMsg.classList.remove('show'), 5000);
+      }
+    }
+  });
+
+  $('pressNewBtn').addEventListener('click', async () => {
+    const outlet = prompt(t('press-new-prompt'));
+    if (outlet === null) return;
+    const res = await api('/press', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ outlet: outlet }),
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    pressItems.unshift(data.item);
+    pressCurrent = data.item;
+    renderPressList();
+    renderPressLangTabs();
+    renderPressEditor();
   });
 
   $('blogNewBtn').addEventListener('click', async () => {

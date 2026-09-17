@@ -311,6 +311,7 @@ $medicalClinicSchema = [
       <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/prices" data-de="Preise" data-en="Prices" data-fr="Tarifs" data-nl="Prijzen" data-it="Prezzi" data-tr="Fiyatlar">Preise</a>
       <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/hairpedia" data-de="Hairpedia" data-en="Hairpedia">Hairpedia</a>
       <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/blog" data-de="Ratgeber" data-en="Guide" data-fr="Guide" data-nl="Gids" data-it="Guida" data-tr="Rehber">Ratgeber</a>
+      <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/press" data-de="Presse" data-en="Press" data-fr="Presse" data-nl="Pers" data-it="Stampa" data-tr="Basın">Presse</a>
       <a href="<?= htmlspecialchars($siteSectionBase, ENT_QUOTES) ?>#network" data-de="Unser Netzwerk" data-en="Our Network" data-fr="Notre réseau" data-nl="Ons netwerk" data-it="La nostra rete" data-tr="Ağımız">Unser Netzwerk</a>
       <a href="<?= htmlspecialchars($siteSectionBase, ENT_QUOTES) ?>#faq" data-de="FAQ" data-en="FAQ">FAQ</a>
     </div>
@@ -341,6 +342,7 @@ $medicalClinicSchema = [
     <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/prices" class="<?= $siteActivePage === 'prices' ? 'active' : '' ?>" data-de="Preise" data-en="Prices" data-fr="Tarifs" data-nl="Prijzen" data-it="Prezzi" data-tr="Fiyatlar">Preise</a>
     <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/hairpedia" class="<?= $siteActivePage === 'hairpedia' ? 'active' : '' ?>" data-de="Hairpedia" data-en="Hairpedia">Hairpedia</a>
     <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/blog" class="<?= $siteActivePage === 'blog' ? 'active' : '' ?>" data-de="Ratgeber" data-en="Guide" data-fr="Guide" data-nl="Gids" data-it="Guida" data-tr="Rehber">Ratgeber</a>
+    <a href="<?= htmlspecialchars($siteLangBase, ENT_QUOTES) ?>/press" class="<?= $siteActivePage === 'press' ? 'active' : '' ?>" data-de="Presse" data-en="Press" data-fr="Presse" data-nl="Pers" data-it="Stampa" data-tr="Basın">Presse</a>
     <a href="<?= htmlspecialchars($siteSectionBase, ENT_QUOTES) ?>#faq" data-de="FAQ" data-en="FAQ">FAQ</a>
   </div>
   <div class="nav-right">

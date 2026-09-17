@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/content.php';
 require_once __DIR__ . '/includes/i18n.php';
+require_once __DIR__ . '/includes/press.php';
 require_once __DIR__ . '/includes/seo.php';
 $currentLang = apex_current_lang();
 // Title, description, share image and the Google visibility switch are edited
@@ -1246,6 +1247,31 @@ ob_start();
     .photo-grid { grid-template-columns: repeat(2, 1fr); }
     .opt-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
   }
+  /* Press strip: a short row of recent coverage between the network map and
+     the FAQ, so the proof sits next to the other trust signals rather than
+     being hidden behind a nav link. Rendered only when entries exist. */
+  .press-strip { padding: 74px 24px 6px; background: #fff; }
+  .press-strip-inner { max-width: 1180px; margin: 0 auto; }
+  .press-strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 26px; }
+  .press-strip-head h2 { font-family: 'Urbanist', -apple-system, sans-serif; font-size: 30px; font-weight: 300; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere; }
+  .press-strip-head h2 b { font-weight: 700; }
+  .press-strip-head a { font-size: 14px; font-weight: 700; color: var(--blue-700); text-decoration: none; white-space: nowrap; }
+  .press-strip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+  .press-chip {
+    display: block; min-width: 0; background: var(--paper); border: 1px solid #e3ecf5; border-radius: 16px;
+    padding: 20px 22px; text-decoration: none; color: inherit; transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .press-chip:hover { transform: translateY(-2px); box-shadow: 0 18px 38px -24px rgba(15,32,39,0.4); }
+  .press-chip .pc-thumb {
+    width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden;
+    margin-bottom: 14px; background: #fff; border: 1px solid #e3ecf5;
+  }
+  .press-chip .pc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .press-chip .pc-outlet { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-700); margin-bottom: 8px; }
+  .press-chip .pc-title { font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  .press-chip .pc-date { font-size: 12px; color: var(--ink-soft); margin-top: 10px; }
+  @media (max-width: 640px) { .press-strip { padding: 56px 20px 4px; } }
+
 </style>
 </head>
 <body data-content-page="home">
@@ -1591,6 +1617,58 @@ include __DIR__ . '/includes/site-header.php';
     </div>
   </div>
 </section>
+
+<?php
+// Same short date format the Press page uses, so the two never disagree.
+$homePressDate = static function (string $iso) use ($currentLang): string {
+    $ts = strtotime($iso);
+    if ($ts === false) {
+        return $iso;
+    }
+    $months = [
+        'de' => ['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'],
+        'en' => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        'fr' => ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],
+        'nl' => ['jan.','feb.','mrt.','apr.','mei','jun.','jul.','aug.','sep.','okt.','nov.','dec.'],
+        'it' => ['gen.','feb.','mar.','apr.','mag.','giu.','lug.','ago.','set.','ott.','nov.','dic.'],
+        'tr' => ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],
+    ];
+    $set = $months[$currentLang] ?? $months['de'];
+    return (int) date('j', $ts) . '. ' . $set[(int) date('n', $ts) - 1] . ' ' . date('Y', $ts);
+};
+// Recent coverage, pulled from the same entries the Press page uses. Nothing
+// renders when the list is empty, so the homepage never shows a hollow
+// section while the press cooperation is still ramping up.
+$homePress = array_slice(array_values(array_filter(
+    apex_press_all(true),
+    static fn(array $i): bool => apex_press_has_language($i, $currentLang)
+)), 0, 3);
+?>
+<?php if ($homePress): ?>
+<section class="press-strip" id="press">
+  <div class="press-strip-inner">
+    <div class="press-strip-head">
+      <h2 data-de="Apex Beauty <b>in den Medien</b>" data-en="Apex Beauty <b>in the media</b>" data-fr="Apex Beauty <b>dans les médias</b>" data-nl="Apex Beauty <b>in de media</b>" data-it="Apex Beauty <b>sui media</b>" data-tr="Basında <b>Apex Beauty</b>">Apex Beauty <b>in den Medien</b></h2>
+      <a href="<?= htmlspecialchars(apex_lang_base(), ENT_QUOTES) ?>/press" data-de="Alle Beiträge ansehen" data-en="See all coverage" data-fr="Voir tous les articles" data-nl="Bekijk alle publicaties" data-it="Vedi tutti gli articoli" data-tr="Tüm yayınları görün">Alle Beiträge ansehen</a>
+    </div>
+    <div class="press-strip-grid">
+      <?php foreach ($homePress as $pi): ?>
+      <a class="press-chip" href="<?= htmlspecialchars($pi['url'], ENT_QUOTES) ?>" target="_blank" rel="noopener noreferrer nofollow">
+        <?php if ($pi['thumb'] !== ''):
+          $chipAlt = trim(strip_tags(apex_cms_value($pi['thumbAlt'], $currentLang)));
+          if ($chipAlt === '') { $chipAlt = trim(strip_tags(apex_cms_value($pi['title'], $currentLang))); }
+        ?>
+        <div class="pc-thumb"><img src="/<?= htmlspecialchars(ltrim($pi['thumb'], '/'), ENT_QUOTES) ?>" alt="<?= htmlspecialchars($chipAlt, ENT_QUOTES) ?>" loading="lazy" width="360" height="225"></div>
+        <?php endif; ?>
+        <div class="pc-outlet"><?= htmlspecialchars($pi['outlet'] !== '' ? $pi['outlet'] : apex_press_host($pi['url']), ENT_QUOTES) ?></div>
+        <div class="pc-title"><?= apex_cms_value($pi['title'], $currentLang) ?></div>
+        <div class="pc-date"><?= htmlspecialchars($homePressDate($pi['publishedAt']), ENT_QUOTES) ?></div>
+      </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
 
 <section class="faq-section" id="faq">
   <div class="faq-bg"></div>

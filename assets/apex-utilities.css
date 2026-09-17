@@ -44,3 +44,9 @@
 .u-27 { margin:18px 0 10px; }
 .u-28 { margin-top:16px; }
 
+/* Press editor: preview of an uploaded publication logo. */
+.u-29 { max-height: 34px; width: auto; margin-bottom: 8px; }
+/* Press editor: thumbnail preview, and the pin-to-top checkbox row. */
+.u-30 { max-height: 90px; width: auto; border-radius: 8px; margin-bottom: 8px; }
+.u-31 { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #45596a; }
+

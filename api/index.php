@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/content.php';
 require_once __DIR__ . '/../includes/blog.php';
+require_once __DIR__ . '/../includes/press.php';
 require_once __DIR__ . '/../includes/settings.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/capi.php';
@@ -400,6 +401,103 @@ if ($resource === 'blog') {
             $post['coverImage'] = $stored;
             apex_blog_save($slug, $post);
         }
+        apex_json_response(['ok' => true, 'path' => $stored, 'url' => '/' . $stored]);
+    }
+
+    apex_not_found();
+}
+
+// ---- Press ----------------------------------------------------------------
+// Coverage of Apex Beauty published elsewhere. Same shape as the blog routes:
+// /api/admin/press for the list, /press/<id> for one item, /press/<id>/logo
+// for the outlet mark.
+if ($resource === 'press') {
+    $pressId = $adminSegments[1] ?? '';
+
+    if ($method === 'GET' && count($adminSegments) === 1) {
+        apex_json_response(['items' => apex_press_all(false), 'languages' => APEX_CONTENT_LANGS]);
+    }
+
+    // Create. The outlet name is enough to get an id; a collision gets a
+    // numeric suffix rather than an error, because a clinic will have several
+    // mentions in the same paper.
+    if ($method === 'POST' && count($adminSegments) === 1) {
+        $body = apex_read_json_body();
+        $wanted = apex_press_slugify((string) ($body['outlet'] ?? $body['id'] ?? ''));
+        if ($wanted === '') {
+            $wanted = 'presse-' . gmdate('Ymd-His');
+        }
+        $pressId = $wanted;
+        $n = 2;
+        while (apex_press_get($pressId) !== null) {
+            $pressId = $wanted . '-' . $n++;
+        }
+        $item = apex_press_save($pressId, [
+            'status' => 'draft',
+            'outlet' => is_string($body['outlet'] ?? null) ? $body['outlet'] : '',
+            'url' => is_string($body['url'] ?? null) ? $body['url'] : '',
+        ]);
+        if ($item === null) {
+            apex_json_response(['error' => 'Could not create the entry.'], 400);
+        }
+        apex_json_response(['ok' => true, 'item' => $item], 201);
+    }
+
+    if (!apex_press_valid_id($pressId)) {
+        apex_not_found();
+    }
+
+    if ($method === 'GET' && count($adminSegments) === 2) {
+        $item = apex_press_get($pressId);
+        if ($item === null) {
+            apex_json_response(['error' => 'Unknown entry.'], 404);
+        }
+        apex_json_response($item);
+    }
+
+    if ($method === 'PUT' && count($adminSegments) === 2) {
+        if (apex_press_get($pressId) === null) {
+            apex_json_response(['error' => 'Unknown entry.'], 404);
+        }
+        $body = apex_read_json_body();
+        // A published entry without a working link would render a dead card,
+        // so the link is checked at the point of publishing rather than later.
+        if (($body['status'] ?? '') === 'published' && apex_press_clean_url((string) ($body['url'] ?? '')) === '') {
+            apex_json_response(['error' => 'A published entry needs a valid http or https link to the article.'], 400);
+        }
+        $item = apex_press_save($pressId, $body);
+        if ($item === null) {
+            apex_json_response(['error' => 'Could not save the entry.'], 400);
+        }
+        apex_json_response(['ok' => true, 'item' => $item]);
+    }
+
+    if ($method === 'DELETE' && count($adminSegments) === 2) {
+        if (!apex_press_delete($pressId)) {
+            apex_json_response(['error' => 'Unknown entry.'], 404);
+        }
+        apex_press_delete_media($pressId);
+        apex_json_response(['ok' => true]);
+    }
+
+    // /press/<id>/thumb for the article picture, /press/<id>/logo for the
+    // publication's mark. Same validation either way.
+    if ($method === 'POST' && count($adminSegments) === 3
+        && in_array($adminSegments[2], ['logo', 'thumb'], true)) {
+        $role = $adminSegments[2];
+        if (apex_press_get($pressId) === null) {
+            apex_json_response(['error' => 'Unknown entry.'], 404);
+        }
+        $uploadError = apex_upload_error($_FILES['file'] ?? null);
+        if ($uploadError !== null || !is_uploaded_file($_FILES['file']['tmp_name'])) {
+            apex_json_response(['error' => $uploadError ?? 'No file uploaded.'], 400);
+        }
+        $stored = apex_press_store_media($pressId, $_FILES['file']['tmp_name'], (string) $_FILES['file']['name'], $role);
+        if ($stored === null) {
+            apex_json_response(['error' => 'That file was not accepted. Use JPG, PNG, WebP, GIF or AVIF up to '
+                . apex_format_bytes(apex_upload_limit('image')) . '.'], 400);
+        }
+        apex_press_save($pressId, [$role => $stored]);
         apex_json_response(['ok' => true, 'path' => $stored, 'url' => '/' . $stored]);
     }
 

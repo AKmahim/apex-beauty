@@ -373,6 +373,7 @@ header('X-Robots-Tag: noindex, nofollow');
     <button class="tab-btn active" id="tabLeadsBtn" data-tab="leads" data-i18n="tab-leads">Leads</button>
     <button class="tab-btn" id="tabContentBtn" data-tab="content" data-i18n="tab-content">Website content</button>
     <button class="tab-btn" id="tabBlogBtn" data-tab="blog" data-i18n="tab-blog">Blog</button>
+    <button class="tab-btn" id="tabPressBtn" data-tab="press" data-i18n="tab-press">Press</button>
     <button class="tab-btn" id="tabSettingsBtn" data-tab="settings" data-i18n="tab-settings">Site settings</button>
   </div>
 
@@ -514,6 +515,20 @@ header('X-Robots-Tag: noindex, nofollow');
       <div class="content-editor">
         <div class="lang-tabs" id="blogLangTabs"></div>
         <div id="blogEditor"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="u-03" id="pressPanel">
+    <div class="toolbar">
+      <button class="btn-primary" id="pressNewBtn" data-i18n="press-new">New press entry</button>
+      <span class="sub u-09" data-i18n="press-hint">Links to articles published elsewhere. Drafts stay hidden; publishing adds the entry to the press page in every language you have written a headline for.</span>
+    </div>
+    <div class="content-layout">
+      <div class="section-tabs" id="pressList"></div>
+      <div class="content-editor">
+        <div class="lang-tabs" id="pressLangTabs"></div>
+        <div id="pressEditor"></div>
       </div>
     </div>
   </div>

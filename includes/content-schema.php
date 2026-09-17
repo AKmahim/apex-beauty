@@ -819,6 +819,28 @@ $pages = [
             ]],
         ],
     ],
+    'press' => [
+        'label' => 'Press page',
+        'sections' => [
+            // The coverage list itself is managed in the Press tab; this is
+            // only the wrapper copy around it.
+            'hero' => ['label' => 'Page header', 'fields' => [
+                ['key' => 'eyebrow', 'label' => 'Eyebrow chip', 'type' => 'text'],
+                ['key' => 'heading', 'label' => 'Headline (wrap the highlighted part in <span>)', 'type' => 'richtext'],
+                ['key' => 'sub', 'label' => 'Sub-headline', 'type' => 'richtext'],
+            ]],
+            'contact' => ['label' => 'Press enquiries box', 'fields' => [
+                ['key' => 'heading', 'label' => 'Heading', 'type' => 'text'],
+                ['key' => 'sub', 'label' => 'Text', 'type' => 'richtext'],
+                ['key' => 'label', 'label' => 'Button label (leave empty for the WhatsApp number)', 'type' => 'text'],
+                ['key' => 'href', 'label' => 'Button target (mailto:presse@… or a link; empty falls back to WhatsApp)', 'type' => 'text'],
+            ]],
+            'cta' => ['label' => 'Closing call to action', 'fields' => [
+                ['key' => 'heading', 'label' => 'Heading', 'type' => 'text'],
+                ['key' => 'sub', 'label' => 'Text', 'type' => 'richtext'],
+            ]],
+        ],
+    ],
     'blog' => [
         'label' => 'Guide / blog page',
         'sections' => [
