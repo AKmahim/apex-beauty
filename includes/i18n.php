@@ -81,6 +81,29 @@ function apex_cms_value($field, ?string $lang = null): string
     return '';
 }
 
+// The server-side twin of the data-cmedia swap in assets/content-loader.js.
+// An image uploaded in the admin panel used to exist only after JavaScript
+// ran, so the HTML a crawler fetches carried no src and no alt at all: eight
+// illustrations on Hairpedia and the surgeon's photo were invisible to image
+// search. This prints the same src and alt into the markup; the JS then sets
+// the identical values and nothing flickers.
+//
+// Returns an empty string when nothing has been uploaded, so the template can
+// use it to decide whether to show the placeholder instead.
+function apex_cms_media_attrs($path, $alt = null, ?string $lang = null): string
+{
+    $src = is_string($path) ? trim($path) : '';
+    if ($src === '' || !preg_match('#^[A-Za-z0-9._/-]+$#', $src) || str_contains($src, '..')) {
+        return '';
+    }
+    $out = ' src="/' . htmlspecialchars(ltrim($src, '/'), ENT_QUOTES) . '"';
+    // strip_tags because alt is an attribute: a stored <em> would break out of
+    // it, and apex_cms_value() returns a sanitised HTML fragment, not plain
+    // text.
+    $altText = trim(strip_tags(apex_cms_value($alt, $lang)));
+    return $out . ' alt="' . htmlspecialchars($altText, ENT_QUOTES) . '"';
+}
+
 // Renders the data-de/data-en/... attributes for a content field, so the
 // client-side language switcher keeps working on CMS-driven markup exactly as
 // it does on hand-written markup. Values are stored as HTML fragments (a

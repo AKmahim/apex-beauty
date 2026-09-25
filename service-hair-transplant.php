@@ -3,6 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/content.php';
 require_once __DIR__ . '/includes/i18n.php';
 require_once __DIR__ . '/includes/seo.php';
+// /prices.php and /prices are the same page; keep one URL.
+apex_canonical_redirect();
 $currentLang = apex_current_lang();
 // The copy the admin panel edits, rendered into the HTML instead of being
 // swapped in by JavaScript, so an edit is visible to crawlers.

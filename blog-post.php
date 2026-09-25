@@ -4,6 +4,8 @@ require_once __DIR__ . '/includes/site-config.php';
 require_once __DIR__ . '/includes/i18n.php';
 require_once __DIR__ . '/includes/blog.php';
 require_once __DIR__ . '/includes/seo.php';
+// /prices.php and /prices are the same page; keep one URL.
+apex_canonical_redirect();
 $currentLang = apex_current_lang();
 $langBase = apex_lang_base();
 
@@ -46,6 +48,14 @@ $seoDescription = trim(apex_cms_value($post['seoDescription'], $currentLang)) !=
     ? apex_cms_value($post['seoDescription'], $currentLang)
     : strip_tags($excerpt);
 $seoNoindex = false;
+// Only the languages this post was actually written in. Before this, every
+// post advertised hreflang for fr/nl/it/tr and all four of those URLs
+// returned 404, which is a signal Google can use to discount the whole
+// cluster including the English version that does exist.
+$seoLangs = array_values(array_filter(
+    array_merge(['de'], APEX_URL_LANGS),
+    static fn(string $lang): bool => apex_blog_has_language($post, $lang)
+));
 if ($post['coverImage'] !== '') {
     $seoImage = $post['coverImage'];
 }
@@ -71,6 +81,16 @@ $articleSchema = [
 ];
 if ($post['coverImage'] !== '') {
     $articleSchema['image'] = rtrim(APEX_SITE_URL, '/') . '/' . ltrim($post['coverImage'], '/');
+}
+// Medical review is the single strongest E-E-A-T signal Google looks for on a
+// health page, but only once it is true. The field is filled in per article in
+// the admin panel; an unreviewed article simply says nothing.
+if ($post['reviewedBy'] !== '') {
+    $articleSchema['reviewedBy'] = [
+        '@type' => 'Physician',
+        'name' => $post['reviewedBy'],
+        'url' => rtrim(APEX_SITE_URL, '/') . '/doctor',
+    ];
 }
 
 // Breadcrumbs give Google the path to show under the result instead of a bare
@@ -137,6 +157,7 @@ ob_start();
   .bp-head h1 span { color: var(--teal-400); }
   .bp-meta { font-size: 13.5px; color: #c7dbeb; display: flex; gap: 10px; flex-wrap: wrap; }
   .bp-meta .dot { color: #6d90ab; }
+  .bp-reviewer { color: #e6f2fb; text-decoration: underline; }
 
   .bp-wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 90px; }
   .bp-cover { margin-top: -58px; border-radius: 20px; overflow: hidden; border: 1px solid #e3edf6; box-shadow: 0 30px 60px -30px rgba(15,39,64,0.4); background: #eef5fb; }
@@ -165,6 +186,11 @@ ob_start();
   .bp-cta p { color: #c7dbeb; font-size: 15px; line-height: 1.65; margin-bottom: 24px; }
   .bp-cta a { display: inline-block; background: linear-gradient(135deg, var(--teal-500), var(--blue-600)); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; padding: 13px 28px; border-radius: 999px; }
 
+  .bp-silo { margin: 38px 0 0; padding: 22px 24px; border: 1px solid #dbe6f2; border-radius: 14px; background: #f7fafd; }
+  .bp-silo h2 { font-size: 15px; font-weight: 800; margin-bottom: 12px; color: #0f2027; }
+  .bp-silo ul { list-style: none; display: grid; gap: 8px; }
+  .bp-silo a { color: #1d4ed8; font-weight: 600; font-size: 14.5px; text-decoration: none; }
+  .bp-silo a:hover, .bp-silo a:focus-visible { text-decoration: underline; }
   .bp-related { max-width: 1120px; margin: 0 auto; padding: 0 24px 90px; }
   .bp-related h2 { font-size: 21px; font-weight: 800; margin-bottom: 22px; }
   .bp-related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
@@ -212,6 +238,10 @@ include __DIR__ . '/includes/site-header.php';
       <span><?= (int) apex_blog_reading_minutes($post, $currentLang) ?> <?= htmlspecialchars($t('Min. Lesezeit', 'min read'), ENT_QUOTES) ?></span>
       <span class="dot">&middot;</span>
       <span><?= htmlspecialchars($post['author'], ENT_QUOTES) ?></span>
+<?php if ($post['reviewedBy'] !== ''): ?>
+      <span class="dot">&middot;</span>
+      <span><?= htmlspecialchars($t('Medizinisch geprüft von', 'Medically reviewed by'), ENT_QUOTES) ?> <a class="bp-reviewer" href="<?= htmlspecialchars($langBase, ENT_QUOTES) ?>/doctor"><?= htmlspecialchars($post['reviewedBy'], ENT_QUOTES) ?></a></span>
+<?php endif; ?>
     </div>
   </div>
 </header>
@@ -224,6 +254,20 @@ include __DIR__ . '/includes/site-header.php';
   <?php endif; ?>
 
   <div class="bp-body"><?= $body ?></div>
+
+  <!-- Keyword-anchored links from every article to the pages that actually
+       convert. Before this, a post linked only to three sibling posts, so the
+       authority the blog earns had nowhere to flow: /doctor and the service
+       page were reachable from the homepage nav and nothing else. -->
+  <nav class="bp-silo" aria-label="<?= htmlspecialchars($t('Weiterführende Seiten', 'Related pages'), ENT_QUOTES) ?>">
+    <h2><?= htmlspecialchars($t('Weiterführende Seiten', 'Related pages'), ENT_QUOTES) ?></h2>
+    <ul>
+      <li><a href="<?= htmlspecialchars($langBase, ENT_QUOTES) ?>/service-hair-transplant"><?= htmlspecialchars($t('Haartransplantation: Ablauf und Methoden', 'Hair transplantation: procedure and methods'), ENT_QUOTES) ?></a></li>
+      <li><a href="<?= htmlspecialchars($langBase, ENT_QUOTES) ?>/prices"><?= htmlspecialchars($t('Haartransplantation Kosten und Pakete', 'Hair transplant costs and packages'), ENT_QUOTES) ?></a></li>
+      <li><a href="<?= htmlspecialchars($langBase, ENT_QUOTES) ?>/doctor"><?= htmlspecialchars($t('Ihr behandelnder Arzt', 'Your treating doctor'), ENT_QUOTES) ?></a></li>
+      <li><a href="<?= htmlspecialchars($langBase, ENT_QUOTES) ?>/hairpedia"><?= htmlspecialchars($t('Hairpedia: Haarausfall verstehen', 'Hairpedia: understanding hair loss'), ENT_QUOTES) ?></a></li>
+    </ul>
+  </nav>
 
   <section class="bp-cta">
     <h2><?= htmlspecialchars($t('Wie sieht Ihre Haarsituation aus?', 'What does your hair situation look like?'), ENT_QUOTES) ?></h2>

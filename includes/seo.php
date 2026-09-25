@@ -156,6 +156,25 @@ function apex_seo_registry(): array
                 'en' => 'Secure a free, no-obligation hair transplant consultation with Apex Beauty.',
             ],
         ],
+        // Indexable on purpose, unlike the privacy page. An Austrian clinic is
+        // required to publish an Impressum, and Google reads the presence of
+        // one as a trust signal on a medical site, so hiding it would cost
+        // more than the thin-content risk of showing it.
+        'impressum' => [
+            'path' => 'impressum',
+            'template' => 'impressum.php',
+            'name' => 'Impressum (legal notice)',
+            'changefreq' => 'yearly',
+            'priority' => '0.3',
+            'title' => [
+                'de' => 'Impressum · Apex Beauty',
+                'en' => 'Legal notice · Apex Beauty',
+            ],
+            'description' => [
+                'de' => 'Offenlegung nach E-Commerce-Gesetz und Mediengesetz: Medieninhaber, Kontakt und Unternehmensangaben von Apex Beauty.',
+                'en' => 'Austrian legal disclosure for Apex Beauty: media owner, contact details and company information.',
+            ],
+        ],
         'privacy' => [
             'path' => 'privacy',
             'template' => 'privacy.php',
@@ -398,6 +417,32 @@ function apex_sitemap_xml(): string
     return $out . '</urlset>' . "\n";
 }
 
+// A page reachable at both /prices and /prices.php is one page at two URLs.
+// The canonical tag already names the clean one, but only a 301 consolidates
+// the links and stops the duplicate being crawled. This lives in PHP rather
+// than in .htaccess because the production server hands existing files to
+// nginx, which never reads .htaccess, so a rewrite rule there would not fire.
+function apex_canonical_redirect(): void
+{
+    if (!in_array(apex_request_method(), ['GET', 'HEAD'], true)) {
+        return;
+    }
+    $path = apex_request_path();
+    if (!str_ends_with($path, '.php')) {
+        return;
+    }
+    $clean = substr($path, 0, -4);
+    if ($clean === '/index' || $clean === '') {
+        $clean = '/';
+    }
+    $query = (string) ($_SERVER['QUERY_STRING'] ?? '');
+    if ($query !== '') {
+        $clean .= '?' . $query;
+    }
+    header('Location: ' . $clean, true, 301);
+    exit;
+}
+
 function apex_robots_txt(): string
 {
     $lines = [
@@ -407,16 +452,13 @@ function apex_robots_txt(): string
         'Disallow: /api/',
         'Disallow: /glass-theme',
     ];
-    // Pages switched to noindex in the admin panel are kept out of the
-    // crawler's way here too, so robots.txt, sitemap.xml and the page's own
-    // robots meta tag always agree.
-    foreach (apex_seo_registry() as $page => $entry) {
-        if (!apex_seo_noindex($page) || ($entry['path'] ?? '') === '') {
-            continue;
-        }
-        $lines[] = 'Disallow: /' . $entry['path'];
-        $lines[] = 'Disallow: /en/' . $entry['path'];
-    }
+    // Pages switched to noindex in the admin panel are deliberately NOT
+    // listed here. Disallowing a page in robots.txt and marking it noindex
+    // are contradictory instructions: a crawler that is not allowed to fetch
+    // the page never reads the noindex tag, so the URL can still surface in
+    // results as a bare link. The meta robots tag on the page does the work,
+    // and leaving the page crawlable is also what lets /contact and /privacy
+    // be followed for internal links and trust signals.
     $lines[] = '';
     $lines[] = '# AI/answer-engine crawlers: explicitly welcomed, not just left to the';
     $lines[] = '# default * rule above, so nothing here is mistaken for accidental exposure.';

@@ -20,7 +20,7 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 fbq('init', '<?= htmlspecialchars($apexPixelId, ENT_QUOTES) ?>');
 fbq('track', 'PageView');
 </script>
-<noscript><img class="u-25" height="1" width="1"
+<noscript><img class="u-25" alt="" height="1" width="1"
 src="https://www.facebook.com/tr?id=<?= htmlspecialchars($apexPixelId, ENT_QUOTES) ?>&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->

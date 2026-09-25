@@ -16,6 +16,13 @@ $seoDescription = $seoDescription ?? '';
 $seoCanonicalPath = $seoCanonicalPath ?? '';
 $seoNoindex = $seoNoindex ?? false;
 $seoPage = $seoPage ?? '';
+// The languages this page has actually been written in. A page must never
+// advertise an hreflang for a language it does not serve: Google treats a
+// cluster with dead members as untrustworthy and can discount the whole set,
+// including the versions that do exist. Pages that exist in every language
+// (the static templates) leave this alone; the blog, a single post and the
+// press page each pass the languages they really have.
+$seoLangs = $seoLangs ?? array_merge(['de'], APEX_URL_LANGS);
 // A page with its own share image uploaded in the admin panel uses it;
 // everything else falls back to the site wordmark.
 $seoImage = $seoImage ?? apex_seo_image($seoPage, apex_setting('defaultShareImage'));
@@ -27,11 +34,19 @@ $buildLocalizedUrl = static function (string $langBase) use ($seoCanonicalPath):
 };
 // One URL per language. German is the root and also the x-default, since it is
 // the language a visitor with no better match should land on.
-$langUrls = ['de' => $buildLocalizedUrl('')];
-foreach (APEX_URL_LANGS as $code) {
-    $langUrls[$code] = $buildLocalizedUrl('/' . $code);
+$langUrls = [];
+if (in_array('de', $seoLangs, true)) {
+    $langUrls['de'] = $buildLocalizedUrl('');
 }
-$deUrl = $langUrls['de'];
+foreach (APEX_URL_LANGS as $code) {
+    if (in_array($code, $seoLangs, true)) {
+        $langUrls[$code] = $buildLocalizedUrl('/' . $code);
+    }
+}
+if ($langUrls === []) {
+    $langUrls['de'] = $buildLocalizedUrl('');
+}
+$deUrl = $langUrls['de'] ?? reset($langUrls);
 $canonicalUrl = $langUrls[$currentLang] ?? $deUrl;
 $imageUrl = rtrim(APEX_SITE_URL, '/') . '/' . ltrim($seoImage, '/');
 ?>

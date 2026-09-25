@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/content.php';
 require_once __DIR__ . '/../includes/blog.php';
 require_once __DIR__ . '/../includes/press.php';
+require_once __DIR__ . '/../includes/indexnow.php';
 require_once __DIR__ . '/../includes/settings.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/capi.php';
@@ -376,6 +377,7 @@ if ($resource === 'blog') {
         if ($post === null) {
             apex_json_response(['error' => 'Could not save post.'], 400);
         }
+        apex_indexnow_publish_blog($post);
         apex_json_response(['ok' => true, 'post' => $post]);
     }
 
@@ -479,6 +481,7 @@ if ($resource === 'press') {
         if ($item === null) {
             apex_json_response(['error' => 'Could not save the entry.'], 400);
         }
+        apex_indexnow_publish_press($item);
         apex_json_response(['ok' => true, 'item' => $item]);
     }
 

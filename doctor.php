@@ -3,6 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/site-config.php';
 require_once __DIR__ . '/includes/i18n.php';
 require_once __DIR__ . '/includes/seo.php';
+// /prices.php and /prices are the same page; keep one URL.
+apex_canonical_redirect();
 $currentLang = apex_current_lang();
 // Title, description, share image and the Google visibility switch are edited
 // in the admin panel under Website content > Search engine listing; the

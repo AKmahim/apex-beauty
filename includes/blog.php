@@ -59,6 +59,12 @@ function apex_blog_normalise(array $post, string $slug): array
             : gmdate('Y-m-d'),
         'updatedAt' => is_string($post['updatedAt'] ?? null) ? substr((string) $post['updatedAt'], 0, 10) : gmdate('Y-m-d'),
         'author' => is_string($post['author'] ?? null) && $post['author'] !== '' ? $post['author'] : APEX_BUSINESS_NAME,
+        // The name of the doctor who actually checked this article, or an
+        // empty string. Deliberately empty by default and deliberately not
+        // auto-filled with the clinic's surgeon: "medically reviewed by" is a
+        // claim Google's quality raters check, and stamping it onto fifteen
+        // articles nobody reviewed would be inventing a trust signal.
+        'reviewedBy' => is_string($post['reviewedBy'] ?? null) ? trim($post['reviewedBy']) : '',
         'coverImage' => is_string($post['coverImage'] ?? null) ? $post['coverImage'] : '',
         // Every URL this post has ever had. Renaming a published article used
         // to leave the old URL as a hard 404, losing whatever ranking and

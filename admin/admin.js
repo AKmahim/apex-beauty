@@ -85,6 +85,8 @@
       'blog-date': 'Publication date',
       'blog-slug': 'URL',
       'blog-author': 'Author',
+      'blog-reviewer': 'Medically reviewed by',
+      'blog-reviewer-hint': 'Only fill this in once a doctor has actually read and checked the article. It adds a visible byline and a reviewedBy signal Google uses for medical content.',
       'blog-cover': 'Cover image',
       'blog-cover-alt': 'Cover image description (alt text)',
       'blog-headline': 'Headline',
@@ -235,6 +237,8 @@
       'blog-date': 'Veröffentlichungsdatum',
       'blog-slug': 'URL',
       'blog-author': 'Autor',
+      'blog-reviewer': 'Medizinisch geprüft von',
+      'blog-reviewer-hint': 'Nur ausfüllen, wenn eine Ärztin oder ein Arzt den Artikel wirklich geprüft hat. Erzeugt eine sichtbare Zeile und das reviewedBy-Signal, das Google bei medizinischen Inhalten auswertet.',
       'blog-cover': 'Titelbild',
       'blog-cover-alt': 'Bildbeschreibung des Titelbilds (Alt-Text)',
       'blog-headline': 'Überschrift',
@@ -1701,6 +1705,13 @@
         <div class="field-row">
           <label>${escapeHtml(t('blog-author'))}</label>
           <input type="text" data-blog-field="author" value="${escapeAttr(p.author)}">
+        </div>
+        <div class="field-row">
+          <label>${escapeHtml(t('blog-reviewer'))}</label>
+          <div>
+            <input type="text" data-blog-field="reviewedBy" value="${escapeAttr(p.reviewedBy || '')}" placeholder="Dr. Huseyin Burhan">
+            <div class="sub">${escapeHtml(t('blog-reviewer-hint'))}</div>
+          </div>
         </div>
         <div class="media-row" id="blogCoverRow">
           <label>${escapeHtml(t('blog-cover'))}</label>

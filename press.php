@@ -6,6 +6,8 @@ require_once __DIR__ . '/includes/content.php';
 require_once __DIR__ . '/includes/blog.php';
 require_once __DIR__ . '/includes/press.php';
 require_once __DIR__ . '/includes/seo.php';
+// /prices.php and /prices are the same page; keep one URL.
+apex_canonical_redirect();
 $currentLang = apex_current_lang();
 $langBase = apex_lang_base();
 // Title, description and the Google visibility switch are edited in the admin
@@ -17,6 +19,11 @@ $seoCanonicalPath = apex_seo_path($seoPage);
 // With nothing written in this language the page is an empty list, so it is
 // kept out of the index the same way the blog archive is.
 $seoNoindex = apex_seo_noindex($seoPage) || !apex_press_any_in_language($currentLang);
+// Same rule for press: a language with no write-up is not an alternate.
+$seoLangs = array_values(array_filter(
+    array_merge(['de'], APEX_URL_LANGS),
+    static fn(string $lang): bool => apex_press_any_in_language($lang)
+));
 
 // Overrides the default wordmark with the newest piece of coverage, so a
 // shared link previews as an article rather than a logo. site-meta.php reads
@@ -266,13 +273,13 @@ ob_start();
         if ($thumbAlt === '') { $thumbAlt = trim(strip_tags($title)); }
       ?>
       <div class="pr-thumb">
-        <img src="/<?= htmlspecialchars(ltrim($item['thumb'], '/'), ENT_QUOTES) ?>" alt="<?= htmlspecialchars($thumbAlt, ENT_QUOTES) ?>" loading="lazy" width="168" height="112">
+        <img loading="lazy" decoding="async" src="/<?= htmlspecialchars(ltrim($item['thumb'], '/'), ENT_QUOTES) ?>" alt="<?= htmlspecialchars($thumbAlt, ENT_QUOTES) ?>" loading="lazy" width="168" height="112">
       </div>
       <?php endif; ?>
       <div class="pr-card-main">
         <div class="pr-meta">
           <span class="pr-outlet">
-            <?php if ($item['logo'] !== ''): ?><img src="/<?= htmlspecialchars(ltrim($item['logo'], '/'), ENT_QUOTES) ?>" alt="<?= htmlspecialchars($outlet, ENT_QUOTES) ?>" loading="lazy" width="80" height="20"><?php endif; ?>
+            <?php if ($item['logo'] !== ''): ?><img loading="lazy" decoding="async" src="/<?= htmlspecialchars(ltrim($item['logo'], '/'), ENT_QUOTES) ?>" alt="<?= htmlspecialchars($outlet, ENT_QUOTES) ?>" loading="lazy" width="80" height="20"><?php endif; ?>
             <?= htmlspecialchars($outlet, ENT_QUOTES) ?>
           </span>
           <span class="pr-dot"></span>

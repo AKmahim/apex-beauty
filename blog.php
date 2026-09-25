@@ -5,6 +5,8 @@ require_once __DIR__ . '/includes/i18n.php';
 require_once __DIR__ . '/includes/content.php';
 require_once __DIR__ . '/includes/blog.php';
 require_once __DIR__ . '/includes/seo.php';
+// /prices.php and /prices are the same page; keep one URL.
+apex_canonical_redirect();
 $currentLang = apex_current_lang();
 $langBase = apex_lang_base();
 // Title, description, share image and the Google visibility switch are edited
@@ -19,6 +21,11 @@ $seoCanonicalPath = apex_seo_path($seoPage);
 // crawler that reaches it by following the language switcher from indexing
 // the empty version.
 $seoNoindex = apex_seo_noindex($seoPage) || !apex_blog_any_in_language($currentLang);
+// The archive only claims the languages that have at least one article.
+$seoLangs = array_values(array_filter(
+    array_merge(['de'], APEX_URL_LANGS),
+    static fn(string $lang): bool => apex_blog_any_in_language($lang)
+));
 
 // Only posts that actually have a title and a body in this language are shown,
 // so a post drafted in German alone never appears as a blank card on /en.
