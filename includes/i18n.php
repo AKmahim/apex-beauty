@@ -90,7 +90,7 @@ function apex_cms_value($field, ?string $lang = null): string
 //
 // Returns an empty string when nothing has been uploaded, so the template can
 // use it to decide whether to show the placeholder instead.
-function apex_cms_media_attrs($path, $alt = null, ?string $lang = null): string
+function apex_cms_media_attrs($path, $alt = null, ?string $lang = null, array $fallbackAlt = []): string
 {
     $src = is_string($path) ? trim($path) : '';
     if ($src === '' || !preg_match('#^[A-Za-z0-9._/-]+$#', $src) || str_contains($src, '..')) {
@@ -101,6 +101,12 @@ function apex_cms_media_attrs($path, $alt = null, ?string $lang = null): string
     // it, and apex_cms_value() returns a sanitised HTML fragment, not plain
     // text.
     $altText = trim(strip_tags(apex_cms_value($alt, $lang)));
+    // An image that reaches Google with an empty alt carries no meaning and
+    // no keyword, so a written fallback stands in until somebody types one in
+    // the admin panel. Anything entered there wins over this.
+    if ($altText === '' && $fallbackAlt !== []) {
+        $altText = trim(strip_tags(apex_cms_value($fallbackAlt, $lang)));
+    }
     return $out . ' alt="' . htmlspecialchars($altText, ENT_QUOTES) . '"';
 }
 

@@ -41,9 +41,16 @@ function apex_seo_registry(): array
             'name' => 'Home',
             'changefreq' => 'weekly',
             'priority' => '1.0',
+            // 54 and 48 characters, so neither truncates in a result. The
+            // old pair ran to 80 and led on "Haartransplantation Österreich",
+            // which is not what the people this clinic wants are searching
+            // for: they search for the treatment in Turkey and then worry
+            // about what happens when they are home again. Keyword first,
+            // the differentiator second. Both are editable in the admin
+            // panel under Search engine listing without a deploy.
             'title' => [
-                'de' => 'Haartransplantation Österreich: Apex Beauty für Beratung, Behandlung & Nachsorge',
-                'en' => 'Hair Transplant Austria: Apex Beauty for Consultation, Treatment & Aftercare',
+                'de' => 'Haartransplantation Türkei mit Nachsorge in Österreich',
+                'en' => 'Hair Transplant Turkey with Aftercare in Austria',
             ],
             'description' => [
                 'de' => 'Persönliche Beratung in Österreich, Haartransplantation in unserer führenden Klinik in der Türkei und professionelle Nachsorge in Österreich, Deutschland und der Schweiz. Eines der größten Nachsorgenetzwerke Europas.',
